@@ -13,9 +13,13 @@ import { join } from 'node:path';
 const ENTRY = "I opened 47 tabs to fix one typo because the typo hired a lawyer, started a fan club, and called 45 character witnesses.";
 
 // Guard the gate: the entry must stay inside its character cap and stay
-// a single line, since the judge reads exactly one line.
-if (ENTRY.length < 1 || ENTRY.length > 200 || !ENTRY.trim() || ENTRY.includes('\n')) {
-  throw new Error(`entry is ${ENTRY.length} characters, cap is 200`);
+// a single line, since the judge reads exactly one line. The cap is a
+// named constant so a future edit cannot silently drift it, and a stray
+// carriage return is rejected too: '\r' would also break the one-line
+// rule on readers that split lines on it.
+const CAP = 200;
+if (ENTRY.length < 1 || ENTRY.length > CAP || !ENTRY.trim() || ENTRY.includes('\n') || ENTRY.includes('\r')) {
+  throw new Error(`entry is ${ENTRY.length} characters, cap is ${CAP}`);
 }
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
